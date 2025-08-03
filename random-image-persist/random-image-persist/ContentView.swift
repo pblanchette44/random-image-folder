@@ -9,7 +9,11 @@ import SwiftUI
 
 struct ContentView: View {
     
-    @StateObject var viewModel: MockedImageListViewModel = MockedImageListViewModel()
+    @StateObject var viewModel: ImageListViewModel = ImageListViewModel(
+            imageService: RemoteImageService(
+                repository: PicSumRepository()
+            )
+    )
     
     var body: some View {
         VStack {

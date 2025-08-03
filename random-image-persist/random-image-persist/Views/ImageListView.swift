@@ -8,15 +8,20 @@
 import Foundation
 import SwiftUI
 
-struct ImageListView<ViewModel: ImageListProvider>: View {
+struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher>: View {
     
     @ObservedObject var viewModel: ViewModel
     
     var body: some View {
-        VStack() {
-            ForEach(viewModel.images, id: \.id, content: { imageModel in
-                ImageCell(model: imageModel)
-            })
+        ScrollView {
+            VStack() {
+                ForEach(viewModel.images, id: \.id, content: { imageModel in
+                    ImageCell(model: imageModel)
+                })
+            }
+            .task {
+                await viewModel.fetchImages()
+            }
         }
     }
     
@@ -53,7 +58,6 @@ struct ImageListView<ViewModel: ImageListProvider>: View {
     }
 }
 
-
 #Preview {
     ContentView()
 }
@@ -77,5 +81,5 @@ struct ImageModel: Identifiable {
 }
 
 protocol ImageListProvider: ObservableObject {
-    var images: [ImageModel] { get }
+    @MainActor var images: [ImageModel] { get }
 }

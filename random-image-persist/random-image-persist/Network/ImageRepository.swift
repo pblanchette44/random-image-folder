@@ -8,8 +8,7 @@
 import Foundation
 
 protocol ImageRepository {
-    func fetchImages() async throws -> [ImageDto]
-    associatedtype ImageDto: Decodable
+    func fetchImages() async throws -> [ImageModel]
 }
 
 struct PicSumDTO: Decodable {
@@ -30,9 +29,9 @@ struct PicSumDTO: Decodable {
 }
 
 class PicSumRepository: ImageRepository, RemoteRepository {
-    typealias DTO = [PicSumDTO]
-    typealias ImageDto = PicSumDTO
     
+    typealias DTO = [PicSumDTO]
+    typealias Output = PicSumDTO
     var encodedParameters: [URLQueryItem]
     var url: String
 
@@ -41,11 +40,15 @@ class PicSumRepository: ImageRepository, RemoteRepository {
         self.encodedParameters = []
     }
     
-    func fetchImages() async throws -> [PicSumDTO] {
+    func fetchImages() async throws -> [ImageModel] {
         let data = try await fetchData()
         let dto = try decode(data: data)
-
-        return dto
+        
+        let out = dto.compactMap({ dto in
+            ImageModel(author: dto.author, imageUrl: URL(string:dto.url))
+        })
+        
+        return out
     }
-
 }
+
