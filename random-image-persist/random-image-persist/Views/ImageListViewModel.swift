@@ -12,3 +12,5 @@ public class MockedImageListViewModel: ObservableObject, ImageListProvider {
         .init(author: "Alice Anderson", imageUrl: URL(string: "https://picsum.photos/id/0/5000/3333"))
     ].compactMap({$0})
 }
+
+
