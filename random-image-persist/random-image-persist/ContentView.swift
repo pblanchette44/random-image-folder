@@ -33,7 +33,6 @@ struct ContentView: View {
     @StateObject var localViewModel: ImageListViewModel
     
     var body: some View {
-        
         TabView {
             VStack {
                 ImageListView(viewModel: viewModel)

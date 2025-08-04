@@ -8,40 +8,42 @@
 import Foundation
 import SwiftUI
 
-struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher & ImageCacher>: View {
+struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher & ImageCacher & LoadingViewManager>: View {
     
     @ObservedObject var viewModel: ViewModel
     
     @State var showAlert: Bool = false
     
     var body: some View {
-        ScrollView {
-            VStack() {
-                ForEach(viewModel.images, id: \.id, content: { imageModel in
-                    
-                    if imageModel.imageData != nil {
-                        CachedImageCell(model: imageModel)
-                    } else {
-                        ImageCell(model: imageModel)
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                showAlert = true
-                            }
-                            .alert("Store in cache ?", isPresented: $showAlert, actions: {
-                                Button("Confirm", action: {
-                                    Task {
-                                        await viewModel.cachingHandler(imageModel)
-                                    }
-
+        ScrollView() {
+            VStack {
+                switch viewModel.loadingState {
+                case .initial, .loading:
+                    ProgressView()
+                case .loaded:
+                    ForEach(viewModel.images, id: \.id, content: { imageModel in
+                        
+                        if imageModel.imageData != nil {
+                            CachedImageCell(model: imageModel)
+                        } else {
+                            ImageCell(model: imageModel)
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    showAlert = true
+                                }
+                                .alert("Store in cache ?", isPresented: $showAlert, actions: {
+                                    Button("Confirm", action: {
+                                        Task {
+                                            await viewModel.cachingHandler(imageModel)
+                                        }
+                                    })
+                                    Button("Cancel", action: {
+                                        showAlert = false
+                                    })
                                 })
-                                Button("Cancel", action: {
-                                    showAlert = false
-                                })
-                            })
-                    }
-                    
-
-                })
+                        }
+                    })
+                }
             }
             .task {
                 await viewModel.fetchImages()

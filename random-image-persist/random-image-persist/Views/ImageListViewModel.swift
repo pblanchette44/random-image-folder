@@ -12,19 +12,32 @@ protocol ImageListFetcher {
 }
 
 protocol ImageCacher {
-    func cachingHandler(_ model: ImageModel) async
+    @MainActor func cachingHandler(_ model: ImageModel) async
 }
 
+protocol LoadingViewManager: ObservableObject {
+    @MainActor var loadingState: LoadingViewState { get }
+}
 
 public class MockedImageListViewModel: ObservableObject, ImageListProvider {
     @Published var images: [ImageModel] = [
-        .init(author: "Alice Anderson", imageUrl: "https://picsum.photos/id/0/5000/3333")
+        .init(
+            author: "Alice Anderson",
+            imageUrl: "https://picsum.photos/id/0/5000/3333"
+        )
     ].compactMap({$0})
 }
 
+enum LoadingViewState {
+    case initial
+    case loading
+    case loaded
+}
+
 @MainActor
-public class ImageListViewModel: ObservableObject, ImageListProvider, ImageListFetcher, ImageCacher {
+public class ImageListViewModel: ObservableObject, ImageListProvider, ImageListFetcher, ImageCacher, LoadingViewManager {
     @Published var images: [ImageModel] = []
+    @Published var loadingState: LoadingViewState = .initial
     
     var imageService: any ImageService
     
@@ -34,17 +47,23 @@ public class ImageListViewModel: ObservableObject, ImageListProvider, ImageListF
     
     func fetchImages() async {
         do {
+            self.loadingState = .loading
             self.images = try await imageService.fetchImages()
+
         } catch {
             self.images = []
         }
+        self.loadingState = .loaded
     }
-    
-    nonisolated func cachingHandler(_ model: ImageModel) async {
+
+    func cachingHandler(_ model: ImageModel) async {
         do {
+            self.loadingState = .loading
             try await imageService.saveImage(image: model)
         } catch {
             print("error during image data write")
         }
+        self.loadingState = .loaded
     }
 }
+
