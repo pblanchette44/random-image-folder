@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		70DCE9F62E410347003379CD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 70DCE9562E3FBB5C003379CD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 70DCE95D2E3FBB5C003379CD;
+			remoteInfo = "random-image-persist";
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		70DCE95E2E3FBB5C003379CD /* random-image-persist.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "random-image-persist.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		70DCE9F22E410347003379CD /* random-image-persistTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "random-image-persistTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +27,22 @@
 			path = "random-image-persist";
 			sourceTree = "<group>";
 		};
+		70DCE9F32E410347003379CD /* random-image-persistTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "random-image-persistTests";
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		70DCE95B2E3FBB5C003379CD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70DCE9EF2E410347003379CD /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				70DCE9602E3FBB5C003379CD /* random-image-persist */,
+				70DCE9F32E410347003379CD /* random-image-persistTests */,
 				70DCE95F2E3FBB5C003379CD /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				70DCE95E2E3FBB5C003379CD /* random-image-persist.app */,
+				70DCE9F22E410347003379CD /* random-image-persistTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,6 +95,29 @@
 			productReference = 70DCE95E2E3FBB5C003379CD /* random-image-persist.app */;
 			productType = "com.apple.product-type.application";
 		};
+		70DCE9F12E410347003379CD /* random-image-persistTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70DCE9F82E410347003379CD /* Build configuration list for PBXNativeTarget "random-image-persistTests" */;
+			buildPhases = (
+				70DCE9EE2E410347003379CD /* Sources */,
+				70DCE9EF2E410347003379CD /* Frameworks */,
+				70DCE9F02E410347003379CD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				70DCE9F72E410347003379CD /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				70DCE9F32E410347003379CD /* random-image-persistTests */,
+			);
+			name = "random-image-persistTests";
+			packageProductDependencies = (
+			);
+			productName = "random-image-persistTests";
+			productReference = 70DCE9F22E410347003379CD /* random-image-persistTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -82,6 +130,10 @@
 				TargetAttributes = {
 					70DCE95D2E3FBB5C003379CD = {
 						CreatedOnToolsVersion = 16.4;
+					};
+					70DCE9F12E410347003379CD = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 70DCE95D2E3FBB5C003379CD;
 					};
 				};
 			};
@@ -100,12 +152,20 @@
 			projectRoot = "";
 			targets = (
 				70DCE95D2E3FBB5C003379CD /* random-image-persist */,
+				70DCE9F12E410347003379CD /* random-image-persistTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		70DCE95C2E3FBB5C003379CD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70DCE9F02E410347003379CD /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +182,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		70DCE9EE2E410347003379CD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		70DCE9F72E410347003379CD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 70DCE95D2E3FBB5C003379CD /* random-image-persist */;
+			targetProxy = 70DCE9F62E410347003379CD /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		70DCE9672E3FBB5D003379CD /* Debug */ = {
@@ -302,6 +377,42 @@
 			};
 			name = Release;
 		};
+		70DCE9F92E410347003379CD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 7V3Q6VUP39;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "personal.random-image-persistTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/random-image-persist.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/random-image-persist";
+			};
+			name = Debug;
+		};
+		70DCE9FA2E410347003379CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 7V3Q6VUP39;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "personal.random-image-persistTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/random-image-persist.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/random-image-persist";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -319,6 +430,15 @@
 			buildConfigurations = (
 				70DCE96A2E3FBB5D003379CD /* Debug */,
 				70DCE96B2E3FBB5D003379CD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		70DCE9F82E410347003379CD /* Build configuration list for PBXNativeTarget "random-image-persistTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70DCE9F92E410347003379CD /* Debug */,
+				70DCE9FA2E410347003379CD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

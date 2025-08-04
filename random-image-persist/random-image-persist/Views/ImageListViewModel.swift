@@ -92,3 +92,28 @@ enum LoadingViewState {
         self.loadingState = .loaded
     }
 }
+
+@MainActor class MockedRemoteImageListViewModel: ObservableObject, ImageListProvider, ImageListFetcher, CacheHandler, LoadingViewManager {
+    @Published var images: [ImageModel] = []
+    @Published var loadingState: LoadingViewState = .initial
+    
+    var imageService: any ImageService
+    
+    init(imageService: any ImageService) {
+        self.imageService = imageService
+    }
+    
+    func fetchImages() async {
+        do {
+            self.loadingState = .loading
+            self.images = try await imageService.fetchImages()
+        } catch {
+            self.images = []
+        }
+        self.loadingState = .loaded
+    }
+
+    func cacheHandler(_ model: ImageModel) async {
+        // Doesn't do much because we're using this for testing
+    }
+}

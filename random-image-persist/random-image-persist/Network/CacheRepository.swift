@@ -50,7 +50,7 @@ class LocalCacheRepository: CacheRepository {
         try FileManager.default.removeItem(at: fileURL)
     }
     
-    private func url(forKey key: String, withEncoding: Bool = true) -> URL {
+    internal func url(forKey key: String, withEncoding: Bool = true) -> URL {
         let safeFileName = withEncoding ? key.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? UUID().uuidString : key
         return cacheDirectory.appendingPathComponent(safeFileName)
     }

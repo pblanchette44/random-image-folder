@@ -134,7 +134,7 @@ struct ImageModel: Identifiable {
         self.imageUrl = imageUrl
     }
     
-    init?(author: String, imageUrl: String, data: Data) {
+    init(author: String, imageUrl: String, data: Data) {
         self.author = author
         self.imageData = data
         self.imageUrl = imageUrl

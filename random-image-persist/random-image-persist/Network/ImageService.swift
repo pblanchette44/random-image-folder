@@ -66,14 +66,30 @@ class CachedImageService: ImageService {
         
         let dto = try JSONDecoder().decode(CachedImageDTO.self, from: data)
         
-        guard let imageModel = ImageModel(
+        return ImageModel(
             author: dto.author,
             imageUrl: key,
             data: dto.image
-        ) else {
-            throw RepositoryError.transformingError
-        }
-        
-        return imageModel
+        )
     }
+}
+
+enum TestError: Error {
+    case TestError
+}
+
+class MockedImageServiceError: ImageService {
+    
+    func fetchImages() async throws -> [ImageModel] {
+        throw TestError.TestError
+    }
+    
+    func saveImage(image: ImageModel) async throws {
+        throw TestError.TestError
+    }
+    
+    func removeFromCache(image: ImageModel) async throws {
+        throw TestError.TestError
+    }
+    
 }
