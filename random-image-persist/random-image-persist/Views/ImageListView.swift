@@ -140,7 +140,3 @@ struct ImageModel: Identifiable {
         self.imageUrl = imageUrl
     }
 }
-
-protocol ImageListProvider: ObservableObject {
-    @MainActor var images: [ImageModel] { get }
-}

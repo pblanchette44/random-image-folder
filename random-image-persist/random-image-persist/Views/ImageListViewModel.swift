@@ -7,6 +7,10 @@
 import Foundation
 import SwiftUI
 
+protocol ImageListProvider: ObservableObject {
+    @MainActor var images: [ImageModel] { get }
+}
+
 protocol ImageListFetcher {
     func fetchImages() async
 }
@@ -15,22 +19,8 @@ protocol CacheHandler {
     @MainActor func cacheHandler(_ model: ImageModel) async
 }
 
-protocol ImageCacher {
-    @MainActor func cachingHandler(_ model: ImageModel) async
-    @MainActor func deleteFromCache(_ model: ImageModel) async
-}
-
 protocol LoadingViewManager: ObservableObject {
     @MainActor var loadingState: LoadingViewState { get }
-}
-
-public class MockedImageListViewModel: ObservableObject, ImageListProvider {
-    @Published var images: [ImageModel] = [
-        .init(
-            author: "Alice Anderson",
-            imageUrl: "https://picsum.photos/id/0/5000/3333"
-        )
-    ].compactMap({$0})
 }
 
 enum LoadingViewState {
