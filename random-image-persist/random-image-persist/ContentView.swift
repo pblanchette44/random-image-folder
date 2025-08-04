@@ -9,21 +9,49 @@ import SwiftUI
 
 struct ContentView: View {
     
-    @StateObject var viewModel: ImageListViewModel = ImageListViewModel(
+    init(cache: LocalCacheRepository) {
+        self._viewModel = StateObject(wrappedValue: ImageListViewModel(
             imageService: RemoteImageService(
-                repository: PicSumRepository()
+                repository: PicSumRepository(),
+                cacheRepository: cache
             )
-    )
+            )
+        )
+        
+        self._localViewModel = StateObject(wrappedValue: ImageListViewModel(
+            imageService:
+                CachedImageService(
+                    repository: PicSumRepository(),
+                    cacheRepository: cache
+                )
+            )
+        )
+    }
+    
+    @StateObject var viewModel: ImageListViewModel
+    
+    @StateObject var localViewModel: ImageListViewModel
     
     var body: some View {
-        VStack {
-            ImageListView(viewModel: viewModel)
-            Spacer()
+        
+        TabView {
+            VStack {
+                ImageListView(viewModel: viewModel)
+                Spacer()
+            }
+            .tabItem {
+                Label("Remote", systemImage: "photo")
+            }
+
+            VStack {
+                ImageListView(viewModel: localViewModel)
+                Spacer()
+            }
+            .tabItem {
+                Label("Local", systemImage: "folder")
+            }
+            
         }
         .padding()
     }
-}
-
-#Preview {
-    ContentView()
 }

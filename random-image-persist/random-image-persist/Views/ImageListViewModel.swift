@@ -11,6 +11,11 @@ protocol ImageListFetcher {
     func fetchImages() async
 }
 
+protocol ImageCacher {
+    func cachingHandler(_ model: ImageModel) async
+}
+
+
 public class MockedImageListViewModel: ObservableObject, ImageListProvider {
     @Published var images: [ImageModel] = [
         .init(author: "Alice Anderson", imageUrl: URL(string: "https://picsum.photos/id/0/5000/3333"))
@@ -18,7 +23,7 @@ public class MockedImageListViewModel: ObservableObject, ImageListProvider {
 }
 
 @MainActor
-public class ImageListViewModel: ObservableObject, ImageListProvider, ImageListFetcher {
+public class ImageListViewModel: ObservableObject, ImageListProvider, ImageListFetcher, ImageCacher {
     @Published var images: [ImageModel] = []
     
     var imageService: any ImageService
@@ -32,6 +37,14 @@ public class ImageListViewModel: ObservableObject, ImageListProvider, ImageListF
             self.images = try await imageService.fetchImages()
         } catch {
             self.images = []
+        }
+    }
+    
+    nonisolated func cachingHandler(_ model: ImageModel) async {
+        do {
+            try await imageService.saveImage(image: model)
+        } catch {
+            print("error during image data write")
         }
     }
 }

@@ -4,21 +4,84 @@
 //
 //  Created by Philippe Blanchette on 2025-08-03.
 //
+import Foundation
 
 protocol ImageService {
     func fetchImages() async throws -> [ImageModel]
+    func saveImage(image: ImageModel) async throws
 }
 
 class RemoteImageService: ImageService {
-    
     var repository: any ImageRepository
     
-    init(repository: any ImageRepository) {
+    var cacheRepository: any CacheRepository
+    
+    init(repository: any ImageRepository, cacheRepository: any CacheRepository) {
         self.repository = repository
+        self.cacheRepository = cacheRepository
     }
     
     func fetchImages() async throws -> [ImageModel] {
         try await repository.fetchImages()
     }
     
+    func saveImage(image: ImageModel) async throws {
+        let data = try await RemoteSingleImageRepository(url: image.imageUrl).fetchImage()
+        try cacheRepository.save(image: CachedImageDTO(author: image.author, image: data), key: image.imageUrl.absoluteString)
+    }
+    
+    func fetchCachedImage(_ key: String) async throws -> ImageModel {
+        guard let data = cacheRepository.retrieveData(for: key) else {
+            throw RepositoryError.decodingError
+        }
+        
+        let dto = try JSONDecoder().decode(CachedImageDTO.self, from: data)
+        
+        guard let imageModel = ImageModel(author: dto.author, data: dto.image) else {
+            throw RepositoryError.transformingError
+        }
+        
+        return imageModel
+    }
+}
+
+class CachedImageService: ImageService {
+    var repository: any ImageRepository
+    
+    var cacheRepository: any CacheRepository
+    
+    init(repository: any ImageRepository, cacheRepository: any CacheRepository) {
+        self.repository = repository
+        self.cacheRepository = cacheRepository
+    }
+    
+    func fetchImages() async throws -> [ImageModel] {
+        try cacheRepository.allKeys.map {
+            try fetchCachedImage($0)
+        }
+    }
+    
+    func saveImage(image: ImageModel) async throws {
+        do {
+            let data = try await RemoteSingleImageRepository(url: image.imageUrl).fetchImage()
+            try cacheRepository.save(image: CachedImageDTO(author: image.author, image: data), key: image.imageUrl.absoluteString)
+        } catch {
+            print("ImageService::saveImage - Error saving image: \(error)")
+            throw error
+        }
+    }
+    
+    private func fetchCachedImage(_ key: String) throws -> ImageModel {
+        guard let data = cacheRepository.retrieveData(for: key) else {
+            throw RepositoryError.decodingError
+        }
+        
+        let dto = try JSONDecoder().decode(CachedImageDTO.self, from: data)
+        
+        guard let imageModel = ImageModel(author: dto.author, data: dto.image) else {
+            throw RepositoryError.transformingError
+        }
+        
+        return imageModel
+    }
 }

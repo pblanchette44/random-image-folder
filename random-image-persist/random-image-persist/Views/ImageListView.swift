@@ -8,15 +8,39 @@
 import Foundation
 import SwiftUI
 
-struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher>: View {
+struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher & ImageCacher>: View {
     
     @ObservedObject var viewModel: ViewModel
+    
+    @State var showAlert: Bool = false
     
     var body: some View {
         ScrollView {
             VStack() {
                 ForEach(viewModel.images, id: \.id, content: { imageModel in
-                    ImageCell(model: imageModel)
+                    
+                    if imageModel.imageData != nil {
+                        CachedImageCell(model: imageModel)
+                    } else {
+                        ImageCell(model: imageModel)
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                showAlert = true
+                            }
+                            .alert("Store in cache ?", isPresented: $showAlert, actions: {
+                                Button("Confirm", action: {
+                                    Task {
+                                        await viewModel.cachingHandler(imageModel)
+                                    }
+
+                                })
+                                Button("Cancel", action: {
+                                    showAlert = false
+                                })
+                            })
+                    }
+                    
+
                 })
             }
             .task {
@@ -26,7 +50,6 @@ struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher>: View {
     }
     
     struct ImageCell: View {
-        
         var model: ImageModel
         
         var body: some View {
@@ -56,15 +79,31 @@ struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher>: View {
             }
         }
     }
-}
-
-#Preview {
-    ContentView()
+    
+    struct CachedImageCell: View {
+        var model: ImageModel
+        
+        var body: some View {
+            HStack {
+                Image(uiImage: UIImage(data: model.imageData!)!)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 100, height: 100)
+                    .clipped()
+                
+                Spacer()
+                
+                Text(model.author)
+            }
+        }
+    }
 }
 
 struct ImageModel: Identifiable {
     let author: String
     let imageUrl: URL
+    var imageData: Data? = nil
+    
     var id: String {
         author+imageUrl.absoluteString
     }
@@ -77,6 +116,12 @@ struct ImageModel: Identifiable {
         
         self.author = author
         self.imageUrl = imageUrl
+    }
+    
+    init?(author: String, data: Data) {
+        self.author = author
+        self.imageData = data
+        self.imageUrl = URL(string: "www.google.com")!
     }
 }
 

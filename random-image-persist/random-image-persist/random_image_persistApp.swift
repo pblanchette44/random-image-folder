@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct random_image_persistApp: App {
+    
+    @State var cache: LocalCacheRepository = LocalCacheRepository()
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(cache: cache)
         }
     }
 }

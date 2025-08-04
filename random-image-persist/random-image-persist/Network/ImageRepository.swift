@@ -11,6 +11,10 @@ protocol ImageRepository {
     func fetchImages() async throws -> [ImageModel]
 }
 
+protocol SingleImageRepository {
+    func fetchImage() async throws -> Data
+}
+
 struct PicSumDTO: Decodable {
     
     var id: String
@@ -29,7 +33,6 @@ struct PicSumDTO: Decodable {
 }
 
 class PicSumRepository: ImageRepository, RemoteRepository {
-    
     typealias DTO = [PicSumDTO]
     typealias Output = PicSumDTO
     var encodedParameters: [URLQueryItem]
@@ -52,3 +55,21 @@ class PicSumRepository: ImageRepository, RemoteRepository {
     }
 }
 
+class RemoteSingleImageRepository: SingleImageRepository, RemoteRepository {
+
+    init(url: URL) {
+        self.url = url.absoluteString
+        self.encodedParameters = []
+    }
+    
+    func fetchImage() async throws -> Data {
+        return try await fetchData()
+    }
+    
+    typealias DTO = Data
+    
+    var encodedParameters: [URLQueryItem]
+    
+    var url: String
+
+}
