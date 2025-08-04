@@ -13,9 +13,8 @@ protocol ImageService {
 }
 
 class RemoteImageService: ImageService {
-    var repository: any ImageRepository
-    
-    var cacheRepository: any CacheRepository
+    private var repository: any ImageRepository
+    private var cacheRepository: any CacheRepository
     
     init(repository: any ImageRepository, cacheRepository: any CacheRepository) {
         self.repository = repository
@@ -32,35 +31,15 @@ class RemoteImageService: ImageService {
     }
     
     func removeFromCache(image: ImageModel) async throws {
-        
-    }
-    
-    func fetchCachedImage(_ key: String) async throws -> ImageModel {
-        guard let data = cacheRepository.retrieveData(for: key) else {
-            throw RepositoryError.decodingError
-        }
-        
-        let dto = try JSONDecoder().decode(CachedImageDTO.self, from: data)
-        
-        guard let imageModel = ImageModel(
-            author: dto.author,
-            imageUrl: UUID().uuidString,
-            data: dto.image
-        ) else {
-            throw RepositoryError.transformingError
-        }
-        
-        return imageModel
+        // unimplemented here
     }
 }
 
 class CachedImageService: ImageService {
-    var repository: any ImageRepository
+
+    private var cacheRepository: any CacheRepository
     
-    var cacheRepository: any CacheRepository
-    
-    init(repository: any ImageRepository, cacheRepository: any CacheRepository) {
-        self.repository = repository
+    init(cacheRepository: any CacheRepository) {
         self.cacheRepository = cacheRepository
     }
     
@@ -73,13 +52,7 @@ class CachedImageService: ImageService {
     }
     
     func saveImage(image: ImageModel) async throws {
-        do {
-            let data = try await RemoteSingleImageRepository(url: image.imageUrl).fetchImage()
-            try cacheRepository.save(image: CachedImageDTO(author: image.author, image: data), key: image.imageUrl)
-        } catch {
-            print("ImageService::saveImage - Error saving image: \(error)")
-            throw error
-        }
+        // unimplemented
     }
     
     func removeFromCache(image: ImageModel) async throws {

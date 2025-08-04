@@ -8,7 +8,7 @@
 import Foundation
 import SwiftUI
 
-struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher & ImageCacher & LoadingViewManager>: View {
+struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher & CacheHandler & LoadingViewManager>: View {
     
     @ObservedObject var viewModel: ViewModel
     
@@ -20,10 +20,10 @@ struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher & ImageCach
             case .loaded:
                 List(viewModel.images, id: \.id) { imageModel in
                     if imageModel.imageData != nil {
-                        CachedImageCell(model: imageModel).swipeActions(edge: .trailing) {
+                        CachedImageCell(model: imageModel)?.swipeActions(edge: .trailing) {
                             Button("Remove", action: {
                                 Task {
-                                    await viewModel.deleteFromCache(imageModel)
+                                    await viewModel.cacheHandler(imageModel)
                                 }
                             })
                         }
@@ -31,7 +31,7 @@ struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher & ImageCach
                         ImageCell(model: imageModel)?.swipeActions(edge: .trailing) {
                             Button("Save", action: {
                                 Task {
-                                    await viewModel.cachingHandler(imageModel)
+                                    await viewModel.cacheHandler(imageModel)
                                 }
                             })
                         }
@@ -89,6 +89,15 @@ struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher & ImageCach
     
     struct CachedImageCell: View {
         var model: ImageModel
+        
+        init?(model: ImageModel) {
+            
+            guard let _ = model.imageData else {
+                return nil
+            }
+            
+            self.model = model
+        }
         
         var body: some View {
             HStack {

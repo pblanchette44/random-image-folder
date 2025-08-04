@@ -10,7 +10,7 @@ import SwiftUI
 struct ContentView: View {
     
     init(cache: LocalCacheRepository) {
-        self._viewModel = StateObject(wrappedValue: ImageListViewModel(
+        self._viewModel = StateObject(wrappedValue: RemoteImageListViewModel(
             imageService: RemoteImageService(
                 repository: PicSumRepository(),
                 cacheRepository: cache
@@ -18,19 +18,18 @@ struct ContentView: View {
             )
         )
         
-        self._localViewModel = StateObject(wrappedValue: ImageListViewModel(
+        self._localViewModel = StateObject(wrappedValue: CacheableImageListViewModel(
             imageService:
                 CachedImageService(
-                    repository: PicSumRepository(),
                     cacheRepository: cache
                 )
             )
         )
     }
     
-    @StateObject var viewModel: ImageListViewModel
+    @StateObject var viewModel: RemoteImageListViewModel
     
-    @StateObject var localViewModel: ImageListViewModel
+    @StateObject var localViewModel: CacheableImageListViewModel
     
     var body: some View {
         TabView {
