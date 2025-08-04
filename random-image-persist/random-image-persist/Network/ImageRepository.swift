@@ -48,7 +48,7 @@ class PicSumRepository: ImageRepository, RemoteRepository {
         let dto = try decode(data: data)
         
         let out = dto.compactMap({ dto in
-            ImageModel(author: dto.author, imageUrl: URL(string:dto.url))
+            ImageModel(author: dto.author, imageUrl: dto.url)
         })
         
         return out
@@ -57,8 +57,8 @@ class PicSumRepository: ImageRepository, RemoteRepository {
 
 class RemoteSingleImageRepository: SingleImageRepository, RemoteRepository {
 
-    init(url: URL) {
-        self.url = url.absoluteString
+    init(url: String) {
+        self.url = url
         self.encodedParameters = []
     }
     

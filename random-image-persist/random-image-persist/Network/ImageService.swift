@@ -27,7 +27,7 @@ class RemoteImageService: ImageService {
     
     func saveImage(image: ImageModel) async throws {
         let data = try await RemoteSingleImageRepository(url: image.imageUrl).fetchImage()
-        try cacheRepository.save(image: CachedImageDTO(author: image.author, image: data), key: image.imageUrl.absoluteString)
+        try cacheRepository.save(image: CachedImageDTO(author: image.author, image: data), key: image.imageUrl)
     }
     
     func fetchCachedImage(_ key: String) async throws -> ImageModel {
@@ -56,15 +56,17 @@ class CachedImageService: ImageService {
     }
     
     func fetchImages() async throws -> [ImageModel] {
-        try cacheRepository.allKeys.map {
+        let t  = try cacheRepository.allKeys.map {
             try fetchCachedImage($0)
         }
+        
+        return t
     }
     
     func saveImage(image: ImageModel) async throws {
         do {
             let data = try await RemoteSingleImageRepository(url: image.imageUrl).fetchImage()
-            try cacheRepository.save(image: CachedImageDTO(author: image.author, image: data), key: image.imageUrl.absoluteString)
+            try cacheRepository.save(image: CachedImageDTO(author: image.author, image: data), key: image.imageUrl)
         } catch {
             print("ImageService::saveImage - Error saving image: \(error)")
             throw error

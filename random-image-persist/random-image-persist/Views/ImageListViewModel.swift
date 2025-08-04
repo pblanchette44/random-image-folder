@@ -18,7 +18,7 @@ protocol ImageCacher {
 
 public class MockedImageListViewModel: ObservableObject, ImageListProvider {
     @Published var images: [ImageModel] = [
-        .init(author: "Alice Anderson", imageUrl: URL(string: "https://picsum.photos/id/0/5000/3333"))
+        .init(author: "Alice Anderson", imageUrl: "https://picsum.photos/id/0/5000/3333")
     ].compactMap({$0})
 }
 

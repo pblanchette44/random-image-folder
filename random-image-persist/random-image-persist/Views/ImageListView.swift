@@ -52,9 +52,21 @@ struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher & ImageCach
     struct ImageCell: View {
         var model: ImageModel
         
+        private var imageUrl: URL
+        
+        init?(model: ImageModel) {
+            
+            guard let url = URL(string: model.imageUrl.description) else {
+                return nil
+            }
+            
+            self.imageUrl = url
+            self.model = model
+        }
+        
         var body: some View {
             HStack {
-                AsyncImage(url: model.imageUrl) { phase in
+                AsyncImage(url: self.imageUrl) { phase in
                     switch phase {
                     case .empty:
                         ProgressView()
@@ -101,14 +113,14 @@ struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher & ImageCach
 
 struct ImageModel: Identifiable {
     let author: String
-    let imageUrl: URL
+    let imageUrl: String
     var imageData: Data? = nil
     
     var id: String {
-        author+imageUrl.absoluteString
+        author+imageUrl
     }
     
-    init?(author: String, imageUrl: URL?) {
+    init?(author: String, imageUrl: String?) {
         
         guard let imageUrl else {
             return nil
@@ -121,7 +133,7 @@ struct ImageModel: Identifiable {
     init?(author: String, data: Data) {
         self.author = author
         self.imageData = data
-        self.imageUrl = URL(string: "www.google.com")!
+        self.imageUrl = UUID().uuidString
     }
 }
 
