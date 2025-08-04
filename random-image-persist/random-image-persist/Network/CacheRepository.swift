@@ -8,6 +8,7 @@ import Foundation
 
 protocol CacheRepository {
     func save(image: CachedImageDTO, key: String) throws
+    func delete(for key: String) throws
     func retrieveData(for key: String) -> Data?
     var allKeys: [String] { get }
 }
@@ -42,6 +43,11 @@ class LocalCacheRepository: CacheRepository {
         } catch {
             return nil
         }
+    }
+    
+    func delete(for key: String) throws {
+        let fileURL = url(forKey: key, withEncoding: false)
+        try FileManager.default.removeItem(at: fileURL)
     }
     
     private func url(forKey key: String, withEncoding: Bool = true) -> URL {

@@ -12,42 +12,35 @@ struct ImageListView<ViewModel: ImageListProvider & ImageListFetcher & ImageCach
     
     @ObservedObject var viewModel: ViewModel
     
-    @State var showAlert: Bool = false
-    
     var body: some View {
-        ScrollView() {
-            VStack {
-                switch viewModel.loadingState {
-                case .initial, .loading:
-                    ProgressView()
-                case .loaded:
-                    ForEach(viewModel.images, id: \.id, content: { imageModel in
-                        
-                        if imageModel.imageData != nil {
-                            CachedImageCell(model: imageModel)
-                        } else {
-                            ImageCell(model: imageModel)
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    showAlert = true
+        Group {
+            switch viewModel.loadingState {
+            case .initial, .loading:
+                ProgressView()
+            case .loaded:
+                List(viewModel.images, id: \.id) { imageModel in
+                    if imageModel.imageData != nil {
+                        CachedImageCell(model: imageModel).swipeActions(edge: .trailing) {
+                            Button("Remove", action: {
+                                Task {
+                                    await viewModel.deleteFromCache(imageModel)
                                 }
-                                .alert("Store in cache ?", isPresented: $showAlert, actions: {
-                                    Button("Confirm", action: {
-                                        Task {
-                                            await viewModel.cachingHandler(imageModel)
-                                        }
-                                    })
-                                    Button("Cancel", action: {
-                                        showAlert = false
-                                    })
-                                })
+                            })
                         }
-                    })
+                    } else {
+                        ImageCell(model: imageModel)?.swipeActions(edge: .trailing) {
+                            Button("Save", action: {
+                                Task {
+                                    await viewModel.cachingHandler(imageModel)
+                                }
+                            })
+                        }
+                    }
                 }
             }
-            .task {
-                await viewModel.fetchImages()
-            }
+        }
+        .task {
+            await viewModel.fetchImages()
         }
     }
     
@@ -132,10 +125,10 @@ struct ImageModel: Identifiable {
         self.imageUrl = imageUrl
     }
     
-    init?(author: String, data: Data) {
+    init?(author: String, imageUrl: String, data: Data) {
         self.author = author
         self.imageData = data
-        self.imageUrl = UUID().uuidString
+        self.imageUrl = imageUrl
     }
 }
 

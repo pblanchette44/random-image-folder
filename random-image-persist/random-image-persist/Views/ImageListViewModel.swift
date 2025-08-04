@@ -13,6 +13,7 @@ protocol ImageListFetcher {
 
 protocol ImageCacher {
     @MainActor func cachingHandler(_ model: ImageModel) async
+    @MainActor func deleteFromCache(_ model: ImageModel) async
 }
 
 protocol LoadingViewManager: ObservableObject {
@@ -62,6 +63,17 @@ public class ImageListViewModel: ObservableObject, ImageListProvider, ImageListF
             try await imageService.saveImage(image: model)
         } catch {
             print("error during image data write")
+        }
+        self.loadingState = .loaded
+    }
+    
+    func deleteFromCache(_ model: ImageModel) async {
+        do {
+            self.loadingState = .loading
+            try await imageService.removeFromCache(image: model)
+            self.images = try await imageService.fetchImages()
+        } catch {
+            print("error during image data delete")
         }
         self.loadingState = .loaded
     }
